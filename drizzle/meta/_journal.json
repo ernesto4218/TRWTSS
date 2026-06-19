@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1781576420088,
+      "tag": "0000_fancy_bromley",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1781613356906,
+      "tag": "0001_rapid_giant_girl",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1781684129131,
+      "tag": "0002_safe_thunderbird",
+      "breakpoints": true
+    }
+  ]
+}
