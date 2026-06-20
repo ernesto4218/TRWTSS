@@ -20,6 +20,7 @@
 		PlusIcon
 	} from '@lucide/svelte';
 	import type { PageServerData } from '../../../../routes/$types';
+	import { toast } from 'svelte-sonner';
 
 	let formData = $state({
 		title: '',
@@ -182,17 +183,21 @@
 					//@ts-ignore
 					errors = { ...errors, ...result.errors };
 					submitError = 'Please fix the highlighted fields.';
+					toast.error(submitError);
 				} else {
 					//@ts-ignore
 					submitError = result.message ?? 'Something went wrong. Please try again.';
+					toast.error(submitError);
 				}
 				return;
 			}
 
+			toast.success("Thesis has been added to the repository")
 			dialogOpen = false;
 		} catch (err) {
 			console.error('Failed to submit thesis:', err);
 			submitError = 'Could not reach the server. Check your connection and try again.';
+			toast.error(submitError);
 		} finally {
 			isSubmitting = false;
 		}
@@ -201,7 +206,7 @@
 
 <Dialog.Root bind:open={dialogOpen}>
 	<Dialog.Trigger
-		class="inline-flex items-center gap-2 px-4 py-2 text-[14px] font-medium text-zinc-900"
+		class="inline-flex items-center gap-2 px-4 py-2 text-[14px] font-medium text-white"
 	>
 		<PlusIcon size={16} />
 		<span>New repository</span>
@@ -210,7 +215,7 @@
 	<Dialog.Content class="flex max-h-[85vh] w-full min-w-xl flex-col gap-0 overflow-hidden p-0">
 		<Dialog.Header class="flex-shrink-0 border-b border-stone-100 px-5 py-4 text-left">
 			<div class="flex items-center gap-3">
-				<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-stone-900 shadow-sm">
+				<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 shadow-sm">
 					<BookMarked class="h-4 w-4 text-stone-50" />
 				</div>
 				<div>
@@ -463,7 +468,7 @@
 				</Button>
 				<Button
 					type="submit"
-					class="h-9 gap-1.5 rounded-lg bg-stone-900 px-4 text-[14px] font-medium shadow-sm hover:bg-stone-800 disabled:opacity-60"
+					class="h-9 gap-1.5 rounded-lg bg-emerald-600 px-4 text-[14px] font-medium shadow-sm hover:bg-stone-800 disabled:opacity-60"
 					disabled={isSubmitting}
 				>
 					<Save class="h-3.5 w-3.5" />

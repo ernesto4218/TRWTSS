@@ -6,7 +6,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import { Album, BookOpen, ChevronsUpDown, FlaskConical, LogOut } from '@lucide/svelte';
+	import { Album, BookOpen, ChevronsUpDown, FlaskConical, LogOut, ShieldQuestionMark, Users } from '@lucide/svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -15,8 +15,13 @@
 	// Mock data for student chats
 	const thesis = [
 		{ title: 'Repositories', url: '/admin/repositories', icon: Album },
-		{ title: 'History Essay Outline', url: '/admin/history', icon: BookOpen },
+		{ title: 'Metadata', url: '/admin/metadata', icon: ShieldQuestionMark },
 		{ title: 'Physics Lab Report', url: '/admin/physics', icon: FlaskConical }
+	];
+
+		const students = [
+		{ title: 'Accounts', url: '/admin/student-account', icon: Users },
+		
 	];
 
 	let { data } = $props<{ data: any }>();
@@ -27,7 +32,7 @@
 		<Sidebar.Header class="p-4 ">
 			<Sidebar.Menu>
 				<Sidebar.MenuItem>
-					<Sidebar.MenuButton class="bg-primary/10 hover:bg-primary/20 font-semibold">
+					<Sidebar.MenuButton class="bg-emerald-600 hover:bg-emerald/20 font-semibold">
 						<NewRepository />
 					</Sidebar.MenuButton>
 				</Sidebar.MenuItem>
@@ -40,6 +45,27 @@
 				<Sidebar.GroupContent>
 					<Sidebar.Menu>
 						{#each thesis as nav}
+							<Sidebar.MenuItem>
+								<Sidebar.MenuButton isActive={$page.url.pathname === nav.url}>
+									{#snippet child({ props })}
+										{@const Icon = nav.icon}
+										<a href={nav.url} {...props}>
+											<Icon size={16} />
+											<span class="truncate">{nav.title}</span>
+										</a>
+									{/snippet}
+								</Sidebar.MenuButton>
+							</Sidebar.MenuItem>
+						{/each}
+					</Sidebar.Menu>
+				</Sidebar.GroupContent>
+			</Sidebar.Group>
+
+			<Sidebar.Group>
+				<Sidebar.GroupLabel>Students</Sidebar.GroupLabel>
+				<Sidebar.GroupContent>
+					<Sidebar.Menu>
+						{#each students as nav}
 							<Sidebar.MenuItem>
 								<Sidebar.MenuButton isActive={$page.url.pathname === nav.url}>
 									{#snippet child({ props })}

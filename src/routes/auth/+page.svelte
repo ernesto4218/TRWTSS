@@ -18,6 +18,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
+	import { toast } from 'svelte-sonner';
 
 	let email = $state('');
 	let password = $state('');
@@ -134,7 +135,8 @@
 								// Navigate to the target
 								window.location.href = result.location;
 							} else {
-								// If it fails or returns data, update the form normally
+								//@ts-ignore
+								toast.error(result.data.message);
 								await update();
 								isLoading = false;
 							}

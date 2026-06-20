@@ -28,7 +28,7 @@
 			<Sidebar.Menu>
 				<Sidebar.MenuItem>
 					<Sidebar.MenuButton
-						class="flex items-center gap-3 bg-primary/10 hover:bg-primary/20 font-semibold"
+						class="flex items-center gap-3 bg-white hover:bg-white/50 text-black font-semibold"
 					>
 						<PlusIcon size={18} />
 						<span>New Session</span>

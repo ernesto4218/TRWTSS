@@ -14,17 +14,17 @@
 
 	type DataTableProps<TData, TValue> = {
 		columns: ColumnDef<TData, TValue>[];
-		data: TData[];
+		thesis: TData[];
 	};
 
-	let { data, columns }: DataTableProps<TData, TValue> = $props();
+	let { thesis, columns }: DataTableProps<TData, TValue> = $props();
 
 	let sorting = $state<SortingState>([]);
 	let columnFilters = $state<ColumnFiltersState>([]);
 
 	const table = createSvelteTable({
 		get data() {
-			return data;
+			return thesis;
 		},
 		columns,
 		getCoreRowModel: getCoreRowModel(),
@@ -64,14 +64,13 @@
 				placeholder="Search titles..."
 				value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
 				oninput={(e) => table.getColumn('title')?.setFilterValue(e.currentTarget.value)}
-				class="pl-10 rounded-lg bg-background/50 backdrop-blur-sm border-border/50 focus-visible:ring-1 focus-visible:ring-primary shadow-sm transition-all"
+				class="pl-10 rounded-lg bg-background/50 backdrop-blur-sm border-border/50 focus-visible:ring-1 focus-visible:ring-emerald-600 transition-all"
 			/>
 		</div>
 	</div>
 
 	<!-- Glassmorphic Table Container -->
 	<div
-		class="rounded-xl border border-border/40 bg-background/40 backdrop-blur-xl shadow-lg overflow-hidden"
 	>
 		<Table.Root>
 			<!-- Subtle header background -->

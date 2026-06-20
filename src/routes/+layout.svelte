@@ -6,7 +6,7 @@
 	let { children } = $props();
 </script>
 
-<Toaster />
+<Toaster richColors  position="top-right" />
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 {@render children()}

@@ -2,22 +2,7 @@ import type { ColumnDef } from '@tanstack/table-core';
 import { renderComponent } from '$lib/components/ui/data-table/index.js';
 import DataTableSortButton from './data-table-sort-button.svelte';
 import DataTableActions from './data-table-actions.svelte';
-
-// Type mapped directly from your Drizzle schema
-export type Thesis = {
-	id: string;
-	title: string;
-	authors: string;
-	adviser: string;
-	category: string;
-	year: number;
-	abstract: string;
-	keywords: string | null;
-	fileKey: string;
-	fileName: string;
-	createdAt: Date;
-	updatedAt: Date;
-};
+import type { Thesis } from '$lib/types/Thesis';
 
 export const columns: ColumnDef<Thesis>[] = [
 	{

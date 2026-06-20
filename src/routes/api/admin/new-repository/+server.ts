@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
-import type { RequestHandler } from '../$types';
 import { thesis } from '$lib/server/db/schema';
 import { drizzle } from 'drizzle-orm/d1';
 import { ThesisServices } from '$lib/server/services/thesis.services';
 import { createDb } from '$lib/server/db-client';
+import type { RequestHandler } from './$types';
 
 // Adjust these two binding names to match your wrangler.toml if different.
 // platform.env.DB     -> D1 database binding
