@@ -1,5 +1,4 @@
 import { json, error } from '@sveltejs/kit';
-import { thesis } from '$lib/server/db/schema';
 import { drizzle } from 'drizzle-orm/d1';
 import { ThesisServices } from '$lib/server/services/thesis.services';
 import { createDb } from '$lib/server/db-client';
@@ -7,7 +6,7 @@ import type { RequestHandler } from './$types';
 
 // Adjust these two binding names to match your wrangler.toml if different.
 // platform.env.DB     -> D1 database binding
-// platform.env.BUCKET  -> R2 bucket binding
+// platform.env.TRWTSS -> R2 bucket binding
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
@@ -23,11 +22,37 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const title = formData.get('title');
 	const authors = formData.get('authors');
 	const adviser = formData.get('adviser');
-	const category = formData.get('category');
+	// Using categoryId to match the new schema, but falling back to 'category' if your frontend still sends that
+	const categoryId = formData.get('categoryId') || formData.get('category');
 	const yearRaw = formData.get('year');
 	const abstract = formData.get('abstract');
-	const keywords = formData.get('keywords');
+	const introduction = formData.get('introduction');
+	const limitations = formData.get('limitations');
 	const file = formData.get('file');
+
+	// --- Keyword Parsing ---
+	// Handling multiple ways the frontend might send an array of keyword IDs
+	let keywordIds: string[] = [];
+	const keywordsRaw = formData.get('keywords') || formData.get('keywordIds');
+
+	if (typeof keywordsRaw === 'string' && keywordsRaw.trim()) {
+		try {
+			// If the frontend sends a JSON stringified array: '["uuid1", "uuid2"]'
+			keywordIds = JSON.parse(keywordsRaw);
+		} catch {
+			// If the frontend sends a comma-separated list: 'uuid1,uuid2'
+			keywordIds = keywordsRaw
+				.split(',')
+				.map((id) => id.trim())
+				.filter(Boolean);
+		}
+	} else {
+		// If the frontend uses multiple inputs with the same name: <input name="keywords" value="uuid1">
+		const allKeywords = formData.getAll('keywords');
+		if (allKeywords.length > 0) {
+			keywordIds = allKeywords.map((k) => k.toString());
+		}
+	}
 
 	// --- Validation ---
 	const fieldErrors: Record<string, string> = {};
@@ -37,9 +62,14 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		fieldErrors.authors = 'At least one author is required';
 	if (typeof adviser !== 'string' || !adviser.trim())
 		fieldErrors.adviser = 'Adviser name is required';
-	if (typeof category !== 'string' || !category.trim()) fieldErrors.category = 'Select a category';
+	if (typeof categoryId !== 'string' || !categoryId.trim())
+		fieldErrors.categoryId = 'Select a category';
 	if (typeof abstract !== 'string' || !abstract.trim())
 		fieldErrors.abstract = 'Abstract is required';
+	if (typeof introduction !== 'string' || !introduction.trim())
+		fieldErrors.introduction = 'Introduction is required';
+	if (typeof limitations !== 'string' || !limitations.trim())
+		fieldErrors.limitations = 'Limitations is required';
 
 	const year = Number(yearRaw);
 	if (!yearRaw || Number.isNaN(year) || year < 1900 || year > 2100) {
@@ -88,10 +118,12 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			title: title as string,
 			authors: authors as string,
 			adviser: adviser as string,
-			category: category as string,
+			categoryId: categoryId as string, // Updated mapping
 			year,
 			abstract: abstract as string,
-			keywords: typeof keywords === 'string' ? keywords : null,
+			introduction: introduction as string,
+			limitations: limitations as string,
+			keywordIds, // Passing the parsed array of IDs
 			fileKey: r2Key,
 			fileName: validFile.name
 		});
