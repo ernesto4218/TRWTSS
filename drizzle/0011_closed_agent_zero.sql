@@ -1,0 +1,1 @@
+ALTER TABLE `history` ADD `account_id` text;

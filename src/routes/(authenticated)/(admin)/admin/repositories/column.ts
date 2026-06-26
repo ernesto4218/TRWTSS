@@ -6,6 +6,12 @@ import type { Thesis } from '$lib/types/Thesis';
 
 export const columns: ColumnDef<Thesis>[] = [
 	{
+		accessorKey: 'program',
+		// Using a separate component to handle the sorting logic and UI
+		header: ({ column }) => renderComponent(DataTableSortButton, { title: 'Program', column }),
+		cell: ({ row }) => row.getValue<string>('program')?.toUpperCase() ?? ''
+	},
+	{
 		accessorKey: 'title',
 		// Using a separate component to handle the sorting logic and UI
 		header: ({ column }) => renderComponent(DataTableSortButton, { title: 'Title', column })

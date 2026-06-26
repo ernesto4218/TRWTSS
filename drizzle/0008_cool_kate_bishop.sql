@@ -1,0 +1,1 @@
+ALTER TABLE `thesis` ADD `program` text DEFAULT 'N/A';

@@ -16,11 +16,14 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 
 	const id = formData.get('id');
 	const title = formData.get('title');
+	const program = formData.get('program');
 	const authors = formData.get('authors');
 	const adviser = formData.get('adviser');
 	const categoryId = formData.get('category'); // matches what the frontend sends
 	const yearRaw = formData.get('year');
 	const abstract = formData.get('abstract');
+	const introduction = formData.get('introduction');
+	const limitations = formData.get('limitations');
 	const file = formData.get('file'); // optional — only present when replacing
 
 	// --- Keyword parsing (same logic as POST) ---
@@ -49,6 +52,7 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 	if (typeof id !== 'string' || !id.trim()) throw error(400, 'Missing thesis ID');
 
 	if (typeof title !== 'string' || !title.trim()) fieldErrors.title = 'Thesis title is required';
+	if (typeof program !== 'string' || !program.trim()) fieldErrors.program = 'Thesis program is required';
 	if (typeof authors !== 'string' || !authors.trim())
 		fieldErrors.authors = 'At least one author is required';
 	if (typeof adviser !== 'string' || !adviser.trim())
@@ -57,6 +61,10 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 		fieldErrors.category = 'Select a category';
 	if (typeof abstract !== 'string' || !abstract.trim())
 		fieldErrors.abstract = 'Abstract is required';
+	if (typeof introduction !== 'string' || !introduction.trim())
+		fieldErrors.introduction = 'Introduction is required';
+	if (typeof limitations !== 'string' || !limitations.trim())
+		fieldErrors.limitations = 'Limitations is required';
 
 	const year = Number(yearRaw);
 	if (!yearRaw || Number.isNaN(year) || year < 1900 || year > 2100)
@@ -107,11 +115,14 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 		const updated = await ThesisServices.updateThesisRecord(db, {
 			id: id as string,
 			title: title as string,
+			program: program as string,
 			authors: authors as string,
 			adviser: adviser as string,
 			categoryId: categoryId as string,
 			year,
 			abstract: abstract as string,
+			introduction: introduction as string,
+			limitations: limitations as string,
 			keywordIds,
 			...(newFileKey && { fileKey: newFileKey, fileName: (file as File).name })
 		});

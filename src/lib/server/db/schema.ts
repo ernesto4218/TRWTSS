@@ -33,6 +33,7 @@ export const thesis = sqliteTable('thesis', {
 		.primaryKey()
 		.$defaultFn(() => crypto.randomUUID()),
 	title: text('title').notNull(),
+	program: text('program').default("N/A"),
 	authors: text('authors').notNull(),
 	adviser: text('adviser').notNull(),
 	categoryId: text('category_id').references(() => category.id, { onDelete: 'restrict' }),
@@ -42,6 +43,27 @@ export const thesis = sqliteTable('thesis', {
 	limitations: text('limitations'),
 	fileKey: text('file_key').notNull(),
 	fileName: text('file_name').notNull(),
+	createdAt: integer('created_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	updatedAt: integer('updated_at', { mode: 'timestamp' })
+		.notNull()
+		.$defaultFn(() => new Date())
+});
+
+export const history = sqliteTable('history', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	accountid: text('account_id'),
+	program: text('program'),
+	category: text('category'),
+	keywords: text('keywords'),
+	rawresponse: text('raw_response'),
+	cleanresponse: text('clean_response'),
+	context: text('context'),
+	selectedtopic: text('selected_topic'),
+	state: text('state').default('pending'),
 	createdAt: integer('created_at', { mode: 'timestamp' })
 		.notNull()
 		.$defaultFn(() => new Date()),

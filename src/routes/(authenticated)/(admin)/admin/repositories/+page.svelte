@@ -5,54 +5,9 @@
 	import NewRepository from '$lib/components/dialogs/admin/new-repository.svelte';
 	import type { Thesis } from '$lib/types/Thesis';
 
-	const mockData: Thesis[] = [
-		{
-			id: crypto.randomUUID(),
-			title: 'Scalable Microservices with SvelteKit and Rust',
-			authors: 'Ada Lovelace, Charles Babbage',
-			adviser: 'Dr. Alan Turing',
-			category: 'Web Architecture',
-			year: 2026,
-			abstract: 'An exploration into binding Rust compiled WebAssembly into SvelteKit SSR...',
-			keywords: 'SvelteKit, Rust, WebAssembly, Microservices',
-			fileKey: 'Thesis/rust-svelte.pdf',
-			fileName: 'scalable_microservices.pdf',
-			createdAt: new Date(),
-			updatedAt: new Date()
-		},
-		{
-			id: crypto.randomUUID(),
-			title: 'Edge Database Latency Benchmarks on Cloudflare D1',
-			authors: 'Grace Hopper',
-			adviser: 'Dr. Edgar Codd',
-			category: 'Database Systems',
-			year: 2025,
-			abstract:
-				'Analyzing read/write latencies of Drizzle ORM paired with D1 across global edges...',
-			keywords: 'D1, Cloudflare, Edge Computing, Drizzle',
-			fileKey: 'Thesis/d1-latency.pdf',
-			fileName: 'd1_latency_benchmarks.pdf',
-			createdAt: new Date(),
-			updatedAt: new Date()
-		},
-		{
-			id: crypto.randomUUID(),
-			title: 'AI Code Generation Patterns in Modern UI Libraries',
-			authors: 'Margaret Hamilton',
-			adviser: 'Dr. John McCarthy',
-			category: 'Artificial Intelligence',
-			year: 2026,
-			abstract: 'Evaluating how LLMs interpret and generate component-based UI frameworks...',
-			keywords: 'AI, LLM, UI, Frontend',
-			fileKey: 'Thesis/ai-ui.pdf',
-			fileName: 'ai_ui_generation.pdf',
-			createdAt: new Date(),
-			updatedAt: new Date()
-		}
-	];
 
 	let { data } = $props<{ data?: { thesis?: Thesis[] } }>();
-	let thesis = $derived(data?.thesis || mockData);
+	let thesis = $derived(data?.thesis);
 
 	let totalRecords = $derived(thesis.length);
 	let uniqueCategories = $derived(new Set(thesis.map((t: any) => t.category)).size);

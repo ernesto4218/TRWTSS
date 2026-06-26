@@ -8,20 +8,25 @@
 	import { Save, FileText, BookMarked, Users, Hash, Upload, X, AlertCircle } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { Badge } from '$lib/components/ui/badge';
+	import * as RadioGroup from '$lib/components/ui/radio-group/index.js';
+	import { programs } from '$lib/constants';
 
 	// --- Props ---
 	// Pass the existing thesis record to pre-populate the form.
 	type Thesis = {
 		id: string;
 		title: string;
+		program: string;
 		authors: string;
 		adviser: string;
 		categoryId: string;
 		year: number | string;
 		abstract: string;
-		keywords: string[] | { id: string; name: string }[]; // server may return objects or plain IDs
-		fileKey?: string; // existing R2 key (used to show a "keep existing file" state)
-		fileName?: string; // original filename, for display
+		limitations: string;
+		introduction: string;
+		keywords: string[] | { id: string; name: string }[]; 
+		fileKey?: string; 
+		fileName?: string; 
 	};
 
 	let {
@@ -40,23 +45,29 @@
 
 	let formData = $state({
 		title: thesis.title,
+		program: thesis.program,
 		authors: thesis.authors,
 		adviser: thesis.adviser,
 		category: thesis.categoryId,
 		year: String(thesis.year),
 		abstract: thesis.abstract,
+		limitations: thesis.limitations,
+		introduction: thesis.introduction,
 		keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id))
 	});
 
-	type FieldName = 'title' | 'category' | 'year' | 'authors' | 'adviser' | 'abstract' | 'file';
+	type FieldName = 'title' | 'program' | 'category' | 'year' | 'authors' | 'adviser' | 'abstract' | 'limitations' | 'introduction' | 'file';
 
 	let errors = $state<Record<FieldName, string>>({
 		title: '',
+		program: '',
 		category: '',
 		year: '',
 		authors: '',
 		adviser: '',
 		abstract: '',
+		introduction: '',
+		limitations: '',
 		file: ''
 	});
 
@@ -101,6 +112,9 @@
 			case 'title':
 				errors.title = formData.title.trim() ? '' : 'Thesis title is required';
 				break;
+			case 'program':
+				errors.program = formData.program.trim() ? '' : 'Thesis program is required';
+				break;
 			case 'category':
 				errors.category = formData.category ? '' : 'Select a category';
 				break;
@@ -121,6 +135,12 @@
 			case 'abstract':
 				errors.abstract = formData.abstract.trim() ? '' : 'Abstract is required';
 				break;
+			case 'introduction':
+				errors.introduction = formData.introduction.trim() ? '' : 'Introduction is required';
+				break;
+			case 'limitations':
+				errors.limitations = formData.limitations.trim() ? '' : 'Limitations is required';
+				break;
 			case 'file':
 				// File is optional on edit — the existing file is kept unless replaced.
 				errors.file = '';
@@ -129,7 +149,7 @@
 	}
 
 	function validateAll() {
-		(['title', 'category', 'year', 'authors', 'adviser', 'abstract'] as FieldName[]).forEach(
+		(['title', 'program', 'category', 'year', 'authors', 'adviser', 'introduction', 'limitations', 'abstract'] as FieldName[]).forEach(
 			validateField
 		);
 		return Object.values(errors).every((e) => e === '');
@@ -195,11 +215,14 @@
 			const body = new FormData();
 			body.append('id', thesis.id);
 			body.append('title', formData.title);
+			body.append('program', formData.program);
 			body.append('authors', formData.authors);
 			body.append('adviser', formData.adviser);
 			body.append('category', formData.category);
 			body.append('year', formData.year);
 			body.append('abstract', formData.abstract);
+			body.append('introduction', formData.introduction);
+			body.append('limitations', formData.limitations);
 			body.append('keywords', formData.keywords.join(','));
 
 			if (replacementFile) {
@@ -276,11 +299,14 @@
 		if (open) {
 			formData = {
 				title: thesis.title,
+				program: thesis.program,
 				authors: thesis.authors,
 				adviser: thesis.adviser,
 				category: thesis.categoryId,
 				year: String(thesis.year),
 				abstract: thesis.abstract,
+				limitations: thesis.limitations,
+				introduction: thesis.introduction,
 				keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id))
 			};
 			replacementFile = null;
@@ -288,11 +314,14 @@
 			submitError = '';
 			errors = {
 				title: '',
+				program: '',
 				category: '',
 				year: '',
 				authors: '',
 				adviser: '',
 				abstract: '',
+				limitations: '',
+				introduction: '',
 				file: ''
 			};
 		}
@@ -355,6 +384,33 @@
 								<AlertCircle class="h-3 w-3" />
 								{errors.title}
 							</p>
+						{/if}
+					</div>
+
+					<div class="space-y-1.5">
+						<Label class={labelClasses}>Program</Label>
+
+						<RadioGroup.Root class="grid grid-cols-2 gap-2" bind:value={formData.program}>
+								{#each programs as { id, label }}
+										<label
+												for={id}
+												class="group flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150
+														{formData.program === id
+																? 'border-emerald-600/40 bg-emerald-50/60 text-emerald-800'
+																: 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
+										>
+												<div class="h-1.5 w-1.5 rounded-full shrink-0 {formData.program === id ? 'bg-emerald-600' : 'bg-transparent'}"></div>
+												<span class="text-[13px] font-medium leading-none">{label}</span>
+												<RadioGroup.Item {id} value={id} class="sr-only" />
+										</label>
+								{/each}
+						</RadioGroup.Root>
+
+						{#if errors.program}
+								<p class="flex items-center gap-1 text-[12px] text-red-600">
+										<AlertCircle class="h-3 w-3" />
+										{errors.program}
+								</p>
 						{/if}
 					</div>
 
@@ -472,11 +528,31 @@
 
 					<div class="space-y-1.5">
 						<div class="flex items-baseline justify-between">
-							<Label for="edit-abstract" class={labelClasses}>Abstract</Label>
+							<Label for="introduction" class={labelClasses}>Introduction</Label>
+							<span class="text-[11px] text-stone-400">{formData.introduction.length} chars</span>
+						</div>
+						<Textarea
+							id="introduction"
+							bind:value={formData.introduction}
+							onblur={() => validateField('introduction')}
+							placeholder="Paste the research introduction here…"
+							class={`min-h-24 rounded-lg px-3 py-2 text-[14px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] placeholder:text-stone-400 focus-visible:ring-[3px] ${errors.introduction ? 'border-red-300 bg-red-50/40 focus-visible:ring-red-500/10 focus-visible:border-red-400' : 'border-stone-200 bg-white focus-visible:ring-stone-900/8 focus-visible:border-stone-400'}`}
+						/>
+						{#if errors.introduction}
+							<p class="flex items-center gap-1 text-[12px] text-red-600">
+								<AlertCircle class="h-3 w-3" />
+								{errors.introduction}
+							</p>
+						{/if}
+					</div>
+
+					<div class="space-y-1.5">
+						<div class="flex items-baseline justify-between">
+							<Label for="abstract" class={labelClasses}>Abstract</Label>
 							<span class="text-[11px] text-stone-400">{formData.abstract.length} chars</span>
 						</div>
 						<Textarea
-							id="edit-abstract"
+							id="abstract"
 							bind:value={formData.abstract}
 							onblur={() => validateField('abstract')}
 							placeholder="Paste the research abstract here…"
@@ -486,6 +562,26 @@
 							<p class="flex items-center gap-1 text-[12px] text-red-600">
 								<AlertCircle class="h-3 w-3" />
 								{errors.abstract}
+							</p>
+						{/if}
+					</div>
+
+					<div class="space-y-1.5">
+						<div class="flex items-baseline justify-between">
+							<Label for="limitations" class={labelClasses}>Limitations</Label>
+							<span class="text-[11px] text-stone-400">{formData.limitations.length} chars</span>
+						</div>
+						<Textarea
+							id="limitations"
+							bind:value={formData.limitations}
+							onblur={() => validateField('limitations')}
+							placeholder="Paste the research limitations here…"
+							class={`min-h-24 rounded-lg px-3 py-2 text-[14px] shadow-[0_1px_2px_rgba(0,0,0,0.04)] placeholder:text-stone-400 focus-visible:ring-[3px] ${errors.limitations ? 'border-red-300 bg-red-50/40 focus-visible:ring-red-500/10 focus-visible:border-red-400' : 'border-stone-200 bg-white focus-visible:ring-stone-900/8 focus-visible:border-stone-400'}`}
+						/>
+						{#if errors.limitations}
+							<p class="flex items-center gap-1 text-[12px] text-red-600">
+								<AlertCircle class="h-3 w-3" />
+								{errors.limitations}
 							</p>
 						{/if}
 					</div>

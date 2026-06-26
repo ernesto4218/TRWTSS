@@ -22,32 +22,27 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	const title = formData.get('title');
 	const authors = formData.get('authors');
 	const adviser = formData.get('adviser');
-	// Using categoryId to match the new schema, but falling back to 'category' if your frontend still sends that
 	const categoryId = formData.get('categoryId') || formData.get('category');
 	const yearRaw = formData.get('year');
 	const abstract = formData.get('abstract');
 	const introduction = formData.get('introduction');
 	const limitations = formData.get('limitations');
+	const program = formData.get('program');
 	const file = formData.get('file');
 
-	// --- Keyword Parsing ---
-	// Handling multiple ways the frontend might send an array of keyword IDs
 	let keywordIds: string[] = [];
 	const keywordsRaw = formData.get('keywords') || formData.get('keywordIds');
 
 	if (typeof keywordsRaw === 'string' && keywordsRaw.trim()) {
 		try {
-			// If the frontend sends a JSON stringified array: '["uuid1", "uuid2"]'
 			keywordIds = JSON.parse(keywordsRaw);
 		} catch {
-			// If the frontend sends a comma-separated list: 'uuid1,uuid2'
 			keywordIds = keywordsRaw
 				.split(',')
 				.map((id) => id.trim())
 				.filter(Boolean);
 		}
 	} else {
-		// If the frontend uses multiple inputs with the same name: <input name="keywords" value="uuid1">
 		const allKeywords = formData.getAll('keywords');
 		if (allKeywords.length > 0) {
 			keywordIds = allKeywords.map((k) => k.toString());
@@ -70,6 +65,8 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 		fieldErrors.introduction = 'Introduction is required';
 	if (typeof limitations !== 'string' || !limitations.trim())
 		fieldErrors.limitations = 'Limitations is required';
+	if (typeof program !== 'string' || !program.trim())
+		fieldErrors.program = 'Program is required';
 
 	const year = Number(yearRaw);
 	if (!yearRaw || Number.isNaN(year) || year < 1900 || year > 2100) {
@@ -123,6 +120,7 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 			abstract: abstract as string,
 			introduction: introduction as string,
 			limitations: limitations as string,
+			program: program as string,
 			keywordIds, // Passing the parsed array of IDs
 			fileKey: r2Key,
 			fileName: validFile.name

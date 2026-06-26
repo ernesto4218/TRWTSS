@@ -1,0 +1,1 @@
+ALTER TABLE `history` RENAME COLUMN "authors" TO "keywords";

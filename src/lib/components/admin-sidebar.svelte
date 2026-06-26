@@ -6,7 +6,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import { Album, BookOpen, ChevronsUpDown, FlaskConical, LogOut, ShieldQuestionMark, Users } from '@lucide/svelte';
+	import { Album, BookOpen, ChevronsUpDown, BrainCircuit, LogOut, ShieldQuestionMark, Users } from '@lucide/svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
@@ -16,7 +16,7 @@
 	const thesis = [
 		{ title: 'Repositories', url: '/admin/repositories', icon: Album },
 		{ title: 'Metadata', url: '/admin/metadata', icon: ShieldQuestionMark },
-		{ title: 'Physics Lab Report', url: '/admin/physics', icon: FlaskConical }
+		{ title: 'Algorithm', url: '/admin/algorithm', icon: BrainCircuit }
 	];
 
 		const students = [

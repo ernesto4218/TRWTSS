@@ -52,5 +52,9 @@
 		"typescript": "^6.0.3",
 		"vite": "^8.0.16",
 		"wrangler": "^4.100.0"
+	},
+	"dependencies": {
+		"@google/genai": "^2.10.0",
+		"ldrs": "^1.1.9"
 	}
 }

@@ -16,6 +16,7 @@ export interface NewThesisInput {
 	abstract: string;
 	limitations: string;
 	introduction: string;
+	program: string;
 	keywordIds: string[];
 	fileKey: string;
 	fileName: string;
@@ -39,6 +40,7 @@ export const ThesisServices = {
 				abstract: input.abstract.trim(),
 				introduction: input.introduction.trim(),
 				limitations: input.limitations.trim(),
+				program: input.program.trim(),
 				fileKey: input.fileKey,
 				fileName: input.fileName
 			})
@@ -68,6 +70,9 @@ export const ThesisServices = {
 				adviser: schema.thesis.adviser,
 				year: schema.thesis.year,
 				abstract: schema.thesis.abstract,
+				introduction: schema.thesis.introduction,
+				limitations: schema.thesis.limitations,
+				program: schema.thesis.program,
 				fileKey: schema.thesis.fileKey,
 				fileName: schema.thesis.fileName,
 				createdAt: schema.thesis.createdAt,
@@ -143,11 +148,14 @@ export const ThesisServices = {
 		const updatePayload: Partial<NewThesisInput> = {};
 
 		if (fields.title !== undefined) updatePayload.title = fields.title.trim();
+		if (fields.program !== undefined) updatePayload.program = fields.program.trim();
 		if (fields.authors !== undefined) updatePayload.authors = fields.authors.trim();
 		if (fields.adviser !== undefined) updatePayload.adviser = fields.adviser.trim();
 		if (fields.categoryId !== undefined) updatePayload.categoryId = fields.categoryId;
 		if (fields.year !== undefined) updatePayload.year = fields.year;
 		if (fields.abstract !== undefined) updatePayload.abstract = fields.abstract.trim();
+		if (fields.introduction !== undefined) updatePayload.abstract = fields.introduction.trim();
+		if (fields.limitations !== undefined) updatePayload.abstract = fields.limitations.trim();
 		if (fields.fileKey !== undefined) updatePayload.fileKey = fields.fileKey;
 		if (fields.fileName !== undefined) updatePayload.fileName = fields.fileName;
 

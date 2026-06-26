@@ -11,6 +11,7 @@
 	import * as Table from '$lib/components/ui/table/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { Search } from '@lucide/svelte'; // Added search icon
+	import * as Select from '$lib/components/ui/select/index.js';
 
 	type DataTableProps<TData, TValue> = {
 		columns: ColumnDef<TData, TValue>[];
@@ -21,6 +22,9 @@
 
 	let sorting = $state<SortingState>([]);
 	let columnFilters = $state<ColumnFiltersState>([]);
+
+	const uniqueYears = $derived([...new Set((thesis as any[]).map((t) => t.year))].sort((a, b) => b - a));
+  const uniquePrograms = $derived([...new Set((thesis as any[]).map((t) => t.program))].sort());
 
 	const table = createSvelteTable({
 		get data() {
@@ -57,17 +61,58 @@
 
 <div class="space-y-4">
 	<!-- Premium Search Input Area -->
-	<div class="flex items-center justify-between">
-		<div class="relative w-full max-w-sm">
-			<Search class="z-5 absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-			<Input
-				placeholder="Search titles..."
-				value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
-				oninput={(e) => table.getColumn('title')?.setFilterValue(e.currentTarget.value)}
-				class="pl-10 rounded-lg bg-background/50 backdrop-blur-sm border-border/50 focus-visible:ring-1 focus-visible:ring-emerald-600 transition-all"
-			/>
-		</div>
-	</div>
+	<div class="flex flex-wrap items-center gap-3">
+    <!-- Search -->
+    <div class="relative w-full max-w-sm">
+        <Search class="z-5 absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Input
+            placeholder="Search titles..."
+            value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
+            oninput={(e) => table.getColumn('title')?.setFilterValue(e.currentTarget.value)}
+            class="pl-10 rounded-lg bg-background/50 backdrop-blur-sm border-border/50 focus-visible:ring-1 focus-visible:ring-emerald-600 transition-all"
+        />
+    </div>
+
+    <!-- Year Filter -->
+    <select
+        class="h-9 rounded-lg border border-border/50 bg-background/50 px-3 text-sm backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-emerald-600"
+        value={(table.getColumn('year')?.getFilterValue() as string) ?? ''}
+        onchange={(e) => {
+            const val = e.currentTarget.value;
+            table.getColumn('year')?.setFilterValue(val === '' ? undefined : Number(val));
+        }}
+    >
+        <option value="">All Years</option>
+        {#each uniqueYears as year}
+            <option value={year}>{year}</option>
+        {/each}
+    </select>
+
+    <!-- Program Filter -->
+    <select
+        class="h-9 rounded-lg border border-border/50 bg-background/50 px-3 text-sm backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-emerald-600"
+        value={(table.getColumn('program')?.getFilterValue() as string) ?? ''}
+        onchange={(e) => {
+            const val = e.currentTarget.value;
+            table.getColumn('program')?.setFilterValue(val === '' ? undefined : val);
+        }}
+    >
+        <option value="">All Programs</option>
+        {#each uniquePrograms as program}
+            <option value={program} class="uppercase">{program}</option>
+        {/each}
+    </select>
+
+    <!-- Clear Filters -->
+    {#if columnFilters.length > 0}
+        <button
+            onclick={() => table.resetColumnFilters()}
+            class="h-9 rounded-lg border border-border/50 px-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+            Clear filters
+        </button>
+    {/if}
+</div>
 
 	<!-- Glassmorphic Table Container -->
 	<div
