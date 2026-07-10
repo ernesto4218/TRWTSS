@@ -41,16 +41,19 @@ const authHandle: Handle = async ({ event, resolve }) => {
 	return resolve(event);
 };
 
-// 2. Authorization Handle: The "Traffic Cop"
 const authorizationHandle: Handle = async ({ event, resolve }) => {
 	const { session, account } = event.locals;
 	const routeId = event.route.id || '';
 	const pathname = event.url.pathname;
 
+	// EXCLUDE root path from authentication requirement
+	const isRootRoute = pathname === '/';
+
 	const requiresAuth =
-		routeId.includes('(authenticated)') ||
-		routeId.includes('(admin)') ||
-		routeId.includes('(student)');
+		!isRootRoute &&
+		(routeId.includes('(authenticated)') ||
+			routeId.includes('(admin)') ||
+			routeId.includes('(student)'));
 
 	// Redirect to login if protected and no session
 	if (requiresAuth && !session) {
@@ -62,8 +65,8 @@ const authorizationHandle: Handle = async ({ event, resolve }) => {
 		const isAdmin = account.some((a: any) => a.scope === 'admin');
 		const isStudent = account.some((a: any) => a.scope === 'student');
 
-		// If landing on root or auth, send to dashboard
-		if (pathname === '/' || pathname === '/auth') {
+		// Redirect from auth page if already logged in
+		if (pathname === '/auth') {
 			if (isAdmin) throw redirect(303, '/admin');
 			if (isStudent) throw redirect(303, '/student');
 			throw redirect(303, '/unauthorized');

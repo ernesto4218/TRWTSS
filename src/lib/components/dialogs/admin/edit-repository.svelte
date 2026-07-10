@@ -10,6 +10,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import * as RadioGroup from '$lib/components/ui/radio-group/index.js';
 	import { programs } from '$lib/constants';
+	import { Switch } from '$lib/components/ui/switch';
 
 	// --- Props ---
 	// Pass the existing thesis record to pre-populate the form.
@@ -24,9 +25,10 @@
 		abstract: string;
 		limitations: string;
 		introduction: string;
-		keywords: string[] | { id: string; name: string }[]; 
-		fileKey?: string; 
-		fileName?: string; 
+		keywords: string[] | { id: string; name: string }[];
+		fileKey?: string;
+		fileName?: string;
+		active: boolean;
 	};
 
 	let {
@@ -40,8 +42,8 @@
 	} = $props();
 
 	// --- Local state ---
-	let categorySearch = $state('');
-	let keywordSearch = $state('');
+	let categorySearch = $derived('');
+	let keywordSearch = $derived('');
 
 	let formData = $state({
 		title: thesis.title,
@@ -53,10 +55,21 @@
 		abstract: thesis.abstract,
 		limitations: thesis.limitations,
 		introduction: thesis.introduction,
-		keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id))
+		keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id)),
+		active: thesis.active
 	});
 
-	type FieldName = 'title' | 'program' | 'category' | 'year' | 'authors' | 'adviser' | 'abstract' | 'limitations' | 'introduction' | 'file';
+	type FieldName =
+		| 'title'
+		| 'program'
+		| 'category'
+		| 'year'
+		| 'authors'
+		| 'adviser'
+		| 'abstract'
+		| 'limitations'
+		| 'introduction'
+		| 'file';
 
 	let errors = $state<Record<FieldName, string>>({
 		title: '',
@@ -149,9 +162,19 @@
 	}
 
 	function validateAll() {
-		(['title', 'program', 'category', 'year', 'authors', 'adviser', 'introduction', 'limitations', 'abstract'] as FieldName[]).forEach(
-			validateField
-		);
+		(
+			[
+				'title',
+				'program',
+				'category',
+				'year',
+				'authors',
+				'adviser',
+				'introduction',
+				'limitations',
+				'abstract'
+			] as FieldName[]
+		).forEach(validateField);
 		return Object.values(errors).every((e) => e === '');
 	}
 
@@ -224,6 +247,7 @@
 			body.append('introduction', formData.introduction);
 			body.append('limitations', formData.limitations);
 			body.append('keywords', formData.keywords.join(','));
+			body.append('active', String(formData.active));
 
 			if (replacementFile) {
 				body.append('file', replacementFile);
@@ -307,7 +331,8 @@
 				abstract: thesis.abstract,
 				limitations: thesis.limitations,
 				introduction: thesis.introduction,
-				keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id))
+				keywords: thesis.keywords.map((k: any) => (typeof k === 'string' ? k : k.id)),
+				active: thesis.active
 			};
 			replacementFile = null;
 			keepExistingFile = true;
@@ -347,7 +372,7 @@
 
 <Dialog.Root bind:open>
 	<Dialog.Content class="flex max-h-[85vh] w-full min-w-xl flex-col gap-0 overflow-hidden p-0">
-		<Dialog.Header class="flex-shrink-0 border-b border-stone-100 px-5 py-4 text-left">
+		<Dialog.Header class="shrink-0 border-b border-stone-100 px-5 py-4 text-left">
 			<div class="flex items-center gap-3">
 				<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500 shadow-sm">
 					<BookMarked class="h-4 w-4 text-stone-50" />
@@ -391,26 +416,30 @@
 						<Label class={labelClasses}>Program</Label>
 
 						<RadioGroup.Root class="grid grid-cols-2 gap-2" bind:value={formData.program}>
-								{#each programs as { id, label }}
-										<label
-												for={id}
-												class="group flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150
+							{#each programs as { id, label }}
+								<label
+									for={id}
+									class="group flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150
 														{formData.program === id
-																? 'border-emerald-600/40 bg-emerald-50/60 text-emerald-800'
-																: 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
-										>
-												<div class="h-1.5 w-1.5 rounded-full shrink-0 {formData.program === id ? 'bg-emerald-600' : 'bg-transparent'}"></div>
-												<span class="text-[13px] font-medium leading-none">{label}</span>
-												<RadioGroup.Item {id} value={id} class="sr-only" />
-										</label>
-								{/each}
+										? 'border-emerald-600/40 bg-emerald-50/60 text-emerald-800'
+										: 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
+								>
+									<div
+										class="h-1.5 w-1.5 rounded-full shrink-0 {formData.program === id
+											? 'bg-emerald-600'
+											: 'bg-transparent'}"
+									></div>
+									<span class="text-[13px] font-medium leading-none">{label}</span>
+									<RadioGroup.Item {id} value={id} class="sr-only" />
+								</label>
+							{/each}
 						</RadioGroup.Root>
 
 						{#if errors.program}
-								<p class="flex items-center gap-1 text-[12px] text-red-600">
-										<AlertCircle class="h-3 w-3" />
-										{errors.program}
-								</p>
+							<p class="flex items-center gap-1 text-[12px] text-red-600">
+								<AlertCircle class="h-3 w-3" />
+								{errors.program}
+							</p>
 						{/if}
 					</div>
 
@@ -662,7 +691,7 @@
 						>
 							<div class="flex items-center gap-2 text-[14px] text-stone-500">
 								<FileText class="h-3.5 w-3.5 text-stone-400" />
-								<span class="max-w-[260px] truncate">{thesis.fileName}</span>
+								<span class="max-w-65 truncate">{thesis.fileName}</span>
 								<span class="text-[11px] text-stone-400 shrink-0">current</span>
 							</div>
 							<button
@@ -680,7 +709,7 @@
 						>
 							<div class="flex items-center gap-2 text-[14px] text-stone-700">
 								<FileText class="h-3.5 w-3.5 text-stone-400" />
-								<span class="max-w-[280px] truncate">{replacementFile.name}</span>
+								<span class="max-w-70 truncate">{replacementFile.name}</span>
 							</div>
 							<button
 								type="button"
@@ -719,19 +748,24 @@
 						</p>
 					{/if}
 				</div>
+
+				<div class="flex flex-row gap-2 items-center">
+					<Switch bind:checked={formData.active} id="active" />
+					<Label>Active</Label>
+				</div>
 			</div>
 
 			{#if submitError}
 				<div
 					class="mx-5 mb-3 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700"
 				>
-					<AlertCircle class="h-3.5 w-3.5 flex-shrink-0" />
+					<AlertCircle class="h-3.5 w-3.5 shrink-0" />
 					{submitError}
 				</div>
 			{/if}
 
 			<div
-				class="flex flex-shrink-0 justify-end gap-2 border-t border-stone-100 bg-stone-50/60 px-5 py-3"
+				class="flex shrink-0 justify-end gap-2 border-t border-stone-100 bg-stone-50/60 px-5 py-3"
 			>
 				<Button
 					type="button"

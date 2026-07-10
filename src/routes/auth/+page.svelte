@@ -8,7 +8,10 @@
 		ArrowRight,
 		Lock,
 		Mail,
-		CircleUser
+		CircleUser,
+		TrendingUp,
+		FileText,
+		Users
 	} from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -27,19 +30,27 @@
 	let rememberMe = $state(false);
 	let isLoading = $state(false);
 	let view = $state<'login' | 'register'>('login');
+
+	// Fake stats
+	const stats = {
+		theses: '12,400+',
+		topics: '340+',
+		matchRate: '94%',
+		students: '5,200+'
+	};
 </script>
 
-<div class="flex min-h-svh bg-[#0F1B2D] text-[#E8F4F8] font-sans">
+<div class="flex min-h-svh bg-[#F0F7F4] text-slate-800 font-sans">
 	<!-- ░░ LEFT PANEL ░░ -->
-	<aside class="relative flex flex-1 flex-col justify-between overflow-hidden px-12 py-10">
+	<aside class="relative flex flex-1 flex-col justify-between overflow-hidden px-12 py-10 bg-white">
 		<!-- Brand -->
 		<div class="relative z-10 flex items-center gap-2">
 			<div
-				class="grid h-9 w-9 place-items-center rounded-lg border border-[#4A9FD4]/30 bg-[#4A9FD4]/10"
+				class="grid h-9 w-9 place-items-center rounded-lg border border-emerald-300 bg-emerald-50"
 			>
-				<GraduationCap size={20} class="text-[#4A9FD4]" />
+				<GraduationCap size={20} class="text-emerald-700" />
 			</div>
-			<span class="text-lg font-bold tracking-tight text-[#E8F4F8]">ThesisRepo</span>
+			<span class="text-lg font-bold tracking-tight text-slate-800">ThesisRepo</span>
 		</div>
 
 		<!-- Hero block -->
@@ -48,55 +59,59 @@
 			<div class="relative h-[130px] w-[110px]" aria-hidden="true">
 				<!-- Back doc -->
 				<div
-					class="absolute bottom-0 left-5 h-[100px] w-[78px] rotate-[8deg] rounded-md border border-[#4A9FD4]/25 bg-[#132238]"
+					class="absolute bottom-0 left-5 h-[100px] w-[78px] rotate-[8deg] rounded-md border border-emerald-200 bg-[#F8FBF9]"
 				></div>
 				<!-- Mid doc -->
 				<div
-					class="absolute bottom-[6px] left-[10px] h-[100px] w-[78px] rotate-[3deg] rounded-md border border-[#4A9FD4]/25 bg-[#1A3050]"
+					class="absolute bottom-[6px] left-[10px] h-[100px] w-[78px] rotate-[3deg] rounded-md border border-emerald-200 bg-white"
 				></div>
 				<!-- Front doc -->
 				<div
-					class="absolute bottom-[12px] left-0 flex h-[100px] w-[78px] flex-col justify-between rounded-md border border-[#4A9FD4]/50 bg-[#1E3A5F] p-3"
+					class="absolute bottom-[12px] left-0 flex h-[100px] w-[78px] flex-col justify-between rounded-md border border-emerald-300 bg-white p-3 shadow-sm"
 				>
 					<div class="flex flex-col gap-1.5">
-						<span class="block h-[3px] w-full rounded-sm bg-[#4A9FD4]/35"></span>
-						<span class="block h-[3px] w-full rounded-sm bg-[#4A9FD4]/35"></span>
-						<span class="block h-[3px] w-full rounded-sm bg-[#4A9FD4]/35"></span>
-						<span class="block h-[3px] w-[55%] rounded-sm bg-[#4A9FD4]/35"></span>
+						<span class="block h-[3px] w-full rounded-sm bg-emerald-300"></span>
+						<span class="block h-[3px] w-full rounded-sm bg-emerald-300"></span>
+						<span class="block h-[3px] w-full rounded-sm bg-emerald-300"></span>
+						<span class="block h-[3px] w-[55%] rounded-sm bg-emerald-300"></span>
 					</div>
 					<div
-						class="ml-auto grid h-7 w-7 animate-pulse place-items-center rounded-full border border-[#F4C95D]/30 bg-[#F4C95D]/10"
+						class="ml-auto grid h-7 w-7 animate-pulse place-items-center rounded-full border border-amber-400 bg-amber-50"
 					>
-						<Lightbulb size={14} class="text-[#F4C95D]" />
+						<Lightbulb size={14} class="text-amber-500" />
 					</div>
 				</div>
 			</div>
 
-			<h1 class="text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[#E8F4F8]">
-				Discover.<br />Research.<br /><span class="text-[#4A9FD4]">Innovate.</span>
+			<h1 class="text-5xl font-extrabold leading-[1.08] tracking-[-0.03em] text-slate-800">
+				Discover.<br />Research.<br /><span class="text-emerald-600">Innovate.</span>
 			</h1>
 
-			<p class="max-w-[34ch] text-sm leading-relaxed text-[#7FA8C4]">
-				A centralized repository for academic theses — with an intelligent topic suggestion engine
-				to spark your next breakthrough.
+			<p class="max-w-[34ch] text-sm leading-relaxed text-slate-600">
+				A centralized repository for academic theses — with a research discovery engine to spark
+				your next breakthrough.
 			</p>
 		</div>
 
 		<!-- Stats row -->
 		<div class="relative z-10 flex items-center gap-6">
 			<div class="flex flex-col gap-0.5">
-				<strong class="text-xl font-bold tracking-tight text-[#E8F4F8]">12,400+</strong>
-				<span class="text-[0.65rem] uppercase tracking-widest text-[#567A96]">Theses archived</span>
+				<strong class="text-xl font-bold tracking-tight text-slate-800">{stats.theses}</strong>
+				<span class="text-[0.65rem] uppercase tracking-widest text-emerald-600"
+					>Theses archived</span
+				>
 			</div>
-			<div class="h-9 w-px bg-[#4A9FD4]/18"></div>
+			<div class="h-9 w-px bg-emerald-200"></div>
 			<div class="flex flex-col gap-0.5">
-				<strong class="text-xl font-bold tracking-tight text-[#E8F4F8]">340+</strong>
-				<span class="text-[0.65rem] uppercase tracking-widest text-[#567A96]">Research topics</span>
+				<strong class="text-xl font-bold tracking-tight text-slate-800">{stats.topics}</strong>
+				<span class="text-[0.65rem] uppercase tracking-widest text-emerald-600"
+					>Research topics</span
+				>
 			</div>
-			<div class="h-9 w-px bg-[#4A9FD4]/18"></div>
+			<div class="h-9 w-px bg-emerald-200"></div>
 			<div class="flex flex-col gap-0.5">
-				<strong class="text-xl font-bold tracking-tight text-[#E8F4F8]">98%</strong>
-				<span class="text-[0.65rem] uppercase tracking-widest text-[#567A96]">Topic match rate</span
+				<strong class="text-xl font-bold tracking-tight text-slate-800">{stats.matchRate}</strong>
+				<span class="text-[0.65rem] uppercase tracking-widest text-emerald-600">Relevance rate</span
 				>
 			</div>
 		</div>
@@ -104,7 +119,7 @@
 
 	<!-- ░░ RIGHT PANEL ░░ -->
 	<main
-		class="flex w-xl shrink-0 flex-col items-center justify-center gap-6 border-l border-[#4A9FD4]/12 bg-[#09121E] px-10 py-10"
+		class="flex w-xl shrink-0 flex-col items-center justify-center gap-6 border-l border-emerald-200 bg-[#F8FBF9] px-10 py-10"
 	>
 		<div class="flex w-full max-w-[340px] flex-col gap-6">
 			<!-- Login form -->
@@ -113,13 +128,13 @@
 				<div class="flex flex-col gap-2">
 					<Badge
 						variant="outline"
-						class="w-fit gap-1.5 border-[#4A9FD4]/30 bg-[#4A9FD4]/[0.08] text-[0.65rem] text-[#4A9FD4]"
+						class="w-fit gap-1.5 border-emerald-300 bg-emerald-50 text-[0.65rem] text-emerald-700"
 					>
 						<BookOpen size={11} />
 						Secure Access
 					</Badge>
-					<h2 class="text-2xl font-bold tracking-[-0.025em] text-[#E8F4F8]">Welcome back</h2>
-					<p class="text-sm text-[#567A96]">Sign in to access your thesis dashboard</p>
+					<h2 class="text-2xl font-bold tracking-[-0.025em] text-slate-800">Welcome back</h2>
+					<p class="text-sm text-slate-600">Sign in to access your thesis dashboard</p>
 				</div>
 
 				<form
@@ -127,12 +142,10 @@
 					method="POST"
 					action="?/signInEmail"
 					use:enhance={() => {
-						isLoading = true; // Set loading state
+						isLoading = true;
 						return async ({ result, update }) => {
 							if (result.type === 'redirect') {
-								// Invalidate all data so the hooks run again on the new page
 								await invalidateAll();
-								// Navigate to the target
 								window.location.href = result.location;
 							} else {
 								//@ts-ignore
@@ -145,11 +158,11 @@
 				>
 					<!-- Email -->
 					<div class="flex flex-col gap-1.5">
-						<Label for="email" class="text-xs font-medium tracking-wide text-[#94A3B8]">
+						<Label for="email" class="text-xs font-medium tracking-wide text-slate-700">
 							Institutional Email
 						</Label>
 						<div class="relative flex items-center">
-							<Mail size={15} class="pointer-events-none absolute left-3 text-[#567A96]" />
+							<Mail size={15} class="pointer-events-none absolute left-3 text-slate-400" />
 							<Input
 								id="email"
 								name="email"
@@ -158,8 +171,8 @@
 								bind:value={email}
 								autocomplete="email"
 								required
-								class="h-10 border-[#4A9FD4]/20 bg-[#0F1B2D] pl-9 text-sm text-[#E8F4F8] placeholder:text-[#3A5570]
-                     focus:border-[#4A9FD4]/55 focus:ring-[#4A9FD4]/10"
+								class="h-10 border-emerald-300 bg-white pl-9 text-sm text-slate-800 placeholder:text-slate-400
+                     focus:border-emerald-500 focus:ring-emerald-500/20"
 							/>
 						</div>
 					</div>
@@ -167,15 +180,15 @@
 					<!-- Password -->
 					<div class="flex flex-col gap-1.5">
 						<div class="flex items-center justify-between">
-							<Label for="password" class="text-xs font-medium tracking-wide text-[#94A3B8]">
+							<Label for="password" class="text-xs font-medium tracking-wide text-slate-700">
 								Password
 							</Label>
-							<a href="/forgot-password" class="text-[0.7rem] text-[#4A9FD4] hover:underline">
+							<a href="/forgot-password" class="text-[0.7rem] text-emerald-600 hover:underline">
 								Forgot password?
 							</a>
 						</div>
 						<div class="relative flex items-center">
-							<Lock size={15} class="pointer-events-none absolute left-3 text-[#567A96]" />
+							<Lock size={15} class="pointer-events-none absolute left-3 text-slate-400" />
 							<Input
 								id="password"
 								name="password"
@@ -184,14 +197,14 @@
 								bind:value={password}
 								autocomplete="current-password"
 								required
-								class="h-10 border-[#4A9FD4]/20 bg-[#0F1B2D] pl-9 pr-10 text-sm text-[#E8F4F8] placeholder:text-[#3A5570]
-                     focus:border-[#4A9FD4]/55 focus:ring-[#4A9FD4]/10"
+								class="h-10 border-emerald-300 bg-white pl-9 pr-10 text-sm text-slate-800 placeholder:text-slate-400
+                     focus:border-emerald-500 focus:ring-emerald-500/20"
 							/>
 							<button
 								type="button"
 								onclick={() => (showPassword = !showPassword)}
 								aria-label={showPassword ? 'Hide password' : 'Show password'}
-								class="absolute right-3 flex items-center text-[#567A96] transition-colors hover:text-[#4A9FD4]"
+								class="absolute right-3 flex items-center text-slate-400 transition-colors hover:text-emerald-600"
 							>
 								{#if showPassword}
 									<EyeOff size={15} />
@@ -207,9 +220,9 @@
 						<Checkbox
 							id="remember"
 							bind:checked={rememberMe}
-							class="border-[#4A9FD4]/30 data-[state=checked]:bg-[#4A9FD4] data-[state=checked]:border-[#4A9FD4]"
+							class="border-emerald-300 data-[state=checked]:bg-emerald-600 data-[state=checked]:border-emerald-600"
 						/>
-						<Label for="remember" class="cursor-pointer text-[0.78rem] text-[#7FA8C4]">
+						<Label for="remember" class="cursor-pointer text-[0.78rem] text-slate-600">
 							Keep me signed in for 30 days
 						</Label>
 					</div>
@@ -218,8 +231,8 @@
 					<Button
 						type="submit"
 						disabled={isLoading || !email || !password}
-						class="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#4A9FD4] text-sm font-semibold text-[#0F1B2D]
-                 transition-all hover:bg-[#3B8EC2] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+						class="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-600 text-sm font-semibold text-white
+                 transition-all hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
 					>
 						{#if isLoading}
 							<svg
@@ -251,14 +264,14 @@
 					</Button>
 				</form>
 
-				<Separator class="bg-[#4A9FD4]/12" />
+				<Separator class="bg-emerald-200" />
 
 				<!-- Register -->
-				<p class="text-center text-[0.78rem] text-[#567A96]">
+				<p class="text-center text-[0.78rem] text-slate-600">
 					New to ThesisRepo?&nbsp;
 					<button
 						onclick={() => (view = 'register')}
-						class="font-medium text-[#4A9FD4] hover:underline bg-transparent border-none p-0 cursor-pointer"
+						class="font-medium text-emerald-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
 					>
 						Signup
 					</button>
@@ -268,21 +281,21 @@
 				<div class="flex flex-col gap-2">
 					<Badge
 						variant="outline"
-						class="w-fit gap-1.5 border-[#4A9FD4]/30 bg-[#4A9FD4]/[0.08] text-[0.65rem] text-[#4A9FD4]"
+						class="w-fit gap-1.5 border-emerald-300 bg-emerald-50 text-[0.65rem] text-emerald-700"
 					>
 						<BookOpen size={11} />
 						Secure Access
 					</Badge>
-					<h2 class="text-2xl font-bold tracking-[-0.025em] text-[#E8F4F8]">Create account</h2>
-					<p class="text-sm text-[#567A96]">Create account to access your thesis repositories</p>
+					<h2 class="text-2xl font-bold tracking-[-0.025em] text-slate-800">Create account</h2>
+					<p class="text-sm text-slate-600">Create account to access your thesis repositories</p>
 				</div>
 
 				<form class="flex flex-col gap-4" method="POST" action="?/signUpEmail" use:enhance>
 					<!-- Name -->
 					<div class="flex flex-col gap-1.5">
-						<Label for="name" class="text-xs font-medium tracking-wide text-[#94A3B8]">Name</Label>
+						<Label for="name" class="text-xs font-medium tracking-wide text-slate-700">Name</Label>
 						<div class="relative flex items-center">
-							<CircleUser size={15} class="pointer-events-none absolute left-3 text-[#567A96]" />
+							<CircleUser size={15} class="pointer-events-none absolute left-3 text-slate-400" />
 							<Input
 								id="name"
 								name="name"
@@ -291,19 +304,19 @@
 								bind:value={name}
 								autocomplete="name"
 								required
-								class="h-10 border-[#4A9FD4]/20 bg-[#0F1B2D] pl-9 text-sm text-[#E8F4F8] placeholder:text-[#3A5570]
-                     focus:border-[#4A9FD4]/55 focus:ring-[#4A9FD4]/10"
+								class="h-10 border-emerald-300 bg-white pl-9 text-sm text-slate-800 placeholder:text-slate-400
+                     focus:border-emerald-500 focus:ring-emerald-500/20"
 							/>
 						</div>
 					</div>
 
 					<!-- Email -->
 					<div class="flex flex-col gap-1.5">
-						<Label for="email" class="text-xs font-medium tracking-wide text-[#94A3B8]">
+						<Label for="email" class="text-xs font-medium tracking-wide text-slate-700">
 							Institutional Email
 						</Label>
 						<div class="relative flex items-center">
-							<Mail size={15} class="pointer-events-none absolute left-3 text-[#567A96]" />
+							<Mail size={15} class="pointer-events-none absolute left-3 text-slate-400" />
 							<Input
 								id="email"
 								name="email"
@@ -312,8 +325,8 @@
 								bind:value={email}
 								autocomplete="email"
 								required
-								class="h-10 border-[#4A9FD4]/20 bg-[#0F1B2D] pl-9 text-sm text-[#E8F4F8] placeholder:text-[#3A5570]
-                     focus:border-[#4A9FD4]/55 focus:ring-[#4A9FD4]/10"
+								class="h-10 border-emerald-300 bg-white pl-9 text-sm text-slate-800 placeholder:text-slate-400
+                     focus:border-emerald-500 focus:ring-emerald-500/20"
 							/>
 						</div>
 					</div>
@@ -321,15 +334,15 @@
 					<!-- Password -->
 					<div class="flex flex-col gap-1.5">
 						<div class="flex items-center justify-between">
-							<Label for="password" class="text-xs font-medium tracking-wide text-[#94A3B8]">
+							<Label for="password" class="text-xs font-medium tracking-wide text-slate-700">
 								Password
 							</Label>
-							<a href="/forgot-password" class="text-[0.7rem] text-[#4A9FD4] hover:underline">
+							<a href="/forgot-password" class="text-[0.7rem] text-emerald-600 hover:underline">
 								Forgot password?
 							</a>
 						</div>
 						<div class="relative flex items-center">
-							<Lock size={15} class="pointer-events-none absolute left-3 text-[#567A96]" />
+							<Lock size={15} class="pointer-events-none absolute left-3 text-slate-400" />
 							<Input
 								id="password"
 								name="password"
@@ -338,14 +351,14 @@
 								bind:value={password}
 								autocomplete="current-password"
 								required
-								class="h-10 border-[#4A9FD4]/20 bg-[#0F1B2D] pl-9 pr-10 text-sm text-[#E8F4F8] placeholder:text-[#3A5570]
-                     focus:border-[#4A9FD4]/55 focus:ring-[#4A9FD4]/10"
+								class="h-10 border-emerald-300 bg-white pl-9 pr-10 text-sm text-slate-800 placeholder:text-slate-400
+                     focus:border-emerald-500 focus:ring-emerald-500/20"
 							/>
 							<button
 								type="button"
 								onclick={() => (showPassword = !showPassword)}
 								aria-label={showPassword ? 'Hide password' : 'Show password'}
-								class="absolute right-3 flex items-center text-[#567A96] transition-colors hover:text-[#4A9FD4]"
+								class="absolute right-3 flex items-center text-slate-400 transition-colors hover:text-emerald-600"
 							>
 								{#if showPassword}
 									<EyeOff size={15} />
@@ -360,8 +373,8 @@
 					<Button
 						type="submit"
 						disabled={isLoading || !email || !password}
-						class="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-[#4A9FD4] text-sm font-semibold text-[#0F1B2D]
-                 transition-all hover:bg-[#3B8EC2] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+						class="flex h-10 w-full items-center justify-center gap-1.5 rounded-md bg-emerald-600 text-sm font-semibold text-white
+                 transition-all hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
 					>
 						{#if isLoading}
 							<svg
@@ -393,14 +406,14 @@
 					</Button>
 				</form>
 
-				<Separator class="bg-[#4A9FD4]/12" />
+				<Separator class="bg-emerald-200" />
 
 				<!-- Login -->
-				<p class="text-center text-[0.78rem] text-[#567A96]">
+				<p class="text-center text-[0.78rem] text-slate-600">
 					Already have an account?
 					<button
 						onclick={() => (view = 'login')}
-						class="font-medium text-[#4A9FD4] hover:underline bg-transparent border-none p-0 cursor-pointer"
+						class="font-medium text-emerald-600 hover:underline bg-transparent border-none p-0 cursor-pointer"
 					>
 						Login
 					</button>
@@ -408,7 +421,7 @@
 			{/if}
 		</div>
 
-		<p class="text-[0.65rem] text-[#2A4560]">
+		<p class="text-[0.65rem] text-slate-400">
 			© {new Date().getFullYear()} ThesisRepo · Built for academic excellence
 		</p>
 	</main>

@@ -56,6 +56,7 @@ export const account = sqliteTable(
 			mode: 'timestamp_ms'
 		}),
 		scope: text('scope').default('student'),
+		status: text('status').default('active'),
 		password: text('password'),
 		createdAt: integer('created_at', { mode: 'timestamp_ms' })
 			.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)

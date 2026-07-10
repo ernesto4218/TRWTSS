@@ -38,7 +38,7 @@ export const actions: Actions = {
 		}
 
 		// 3. Redirect to root. The hook will calculate their scope and route them!
-		throw redirect(303, '/');
+		throw redirect(303, '/auth');
 	},
 
 	signUpEmail: async (event) => {

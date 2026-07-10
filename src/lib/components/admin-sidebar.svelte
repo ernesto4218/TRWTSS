@@ -6,23 +6,35 @@
 	import * as Sidebar from '$lib/components/ui/sidebar/index.js';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
 	import * as Avatar from '$lib/components/ui/avatar/index.js';
-	import { Album, BookOpen, ChevronsUpDown, BrainCircuit, LogOut, ShieldQuestionMark, Users } from '@lucide/svelte';
+	import {
+		Album,
+		BookOpen,
+		ChevronsUpDown,
+		BrainCircuit,
+		LogOut,
+		ShieldQuestionMark,
+		Users,
+		LayoutDashboard,
+		ChartNoAxesCombined
+	} from '@lucide/svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import NewRepository from './dialogs/admin/new-repository.svelte';
 
 	// Mock data for student chats
+	const dashboard = [
+		{ title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
+		{ title: 'Analytics', url: '/admin/analytics', icon: ChartNoAxesCombined }
+	];
+
 	const thesis = [
 		{ title: 'Repositories', url: '/admin/repositories', icon: Album },
 		{ title: 'Metadata', url: '/admin/metadata', icon: ShieldQuestionMark },
-		{ title: 'Algorithm', url: '/admin/algorithm', icon: BrainCircuit }
+		{ title: 'Engine', url: '/admin/engine', icon: BrainCircuit }
 	];
 
-		const students = [
-		{ title: 'Accounts', url: '/admin/student-account', icon: Users },
-		
-	];
+	const students = [{ title: 'Accounts', url: '/admin/students', icon: Users }];
 
 	let { data } = $props<{ data: any }>();
 </script>
@@ -40,6 +52,26 @@
 		</Sidebar.Header>
 
 		<Sidebar.Content>
+			<Sidebar.Group>
+				<Sidebar.GroupLabel>Main Menu</Sidebar.GroupLabel>
+				<Sidebar.GroupContent>
+					<Sidebar.Menu>
+						{#each dashboard as nav}
+							<Sidebar.MenuItem>
+								<Sidebar.MenuButton isActive={$page.url.pathname === nav.url}>
+									{#snippet child({ props })}
+										{@const Icon = nav.icon}
+										<a href={nav.url} {...props}>
+											<Icon size={16} />
+											<span class="truncate">{nav.title}</span>
+										</a>
+									{/snippet}
+								</Sidebar.MenuButton>
+							</Sidebar.MenuItem>
+						{/each}
+					</Sidebar.Menu>
+				</Sidebar.GroupContent>
+			</Sidebar.Group>
 			<Sidebar.Group>
 				<Sidebar.GroupLabel>Thesis</Sidebar.GroupLabel>
 				<Sidebar.GroupContent>

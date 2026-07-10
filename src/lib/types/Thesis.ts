@@ -7,8 +7,8 @@ export type Thesis = {
 	year: number;
 	abstract: string;
 	keywords: string | null;
-	fileKey: string;
-	fileName: string;
+	fileKey: string | null;
+	fileName: string | null;
 	createdAt: Date;
 	updatedAt: Date;
 };

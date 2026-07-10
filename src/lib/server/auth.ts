@@ -6,7 +6,7 @@ import { getRequestEvent } from '$app/server';
 import { getDb } from '$lib/server/db';
 
 const authConfig = {
-	baseURL: env.ORIGIN,
+	baseURL: env.BETTER_AUTH_URL,
 	secret: env.BETTER_AUTH_SECRET,
 	emailAndPassword: { enabled: true },
 	plugins: [

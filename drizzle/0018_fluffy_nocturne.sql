@@ -1,0 +1,1 @@
+ALTER TABLE `account` ADD `status` text DEFAULT 'active';

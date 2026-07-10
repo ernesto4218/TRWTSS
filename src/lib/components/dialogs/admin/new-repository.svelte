@@ -36,7 +36,7 @@
 		limitations: '',
 		introduction: '',
 		keywords: [] as string[] // Changed to an array to handle multiple tags
-	});	
+	});
 
 	type FieldName =
 		| 'title'
@@ -148,9 +148,9 @@
 			case 'introduction':
 				errors.introduction = formData.introduction.trim() ? '' : 'Introduction is required';
 				break;
-			case 'file':
-				errors.file = docxFile ? '' : 'Upload the thesis document';
-				break;
+			// case 'file':
+			// 	errors.file = docxFile ? '' : 'Upload the thesis document';
+			// 	break;
 		}
 	}
 
@@ -165,8 +165,8 @@
 				'adviser',
 				'abstract',
 				'limitations',
-				'introduction',
-				'file'
+				'introduction'
+				// 'file'
 			] as FieldName[]
 		).forEach(validateField);
 		return Object.values(errors).every((e) => e === '');
@@ -209,18 +209,18 @@
 	}
 
 	async function handleSubmit(e: SubmitEvent) {
-		console.log("Submit clicked");
+		console.log('Submit clicked');
 		e.preventDefault();
 		submitError = '';
 
 		const valid = validateAll();
 		if (!valid) return;
 
-		if (!docxFile) {
-			toast.error('Upload the thesis document');
-			errors.file = 'Upload the thesis document';
-			return;
-		}
+		// if (!docxFile) {
+		// 	toast.error('Upload the thesis document');
+		// 	errors.file = 'Upload the thesis document';
+		// 	return;
+		// }
 
 		// If the user typed something in the keyword box but didn't hit Enter, add it right before submit
 		if (currentKeyword.trim()) {
@@ -242,7 +242,7 @@
 			body.append('program', formData.program);
 			// Join the array into a comma-separated string for the backend
 			body.append('keywords', formData.keywords.join(', '));
-			body.append('file', docxFile);
+			body.append('file', docxFile || '');
 
 			const res = await fetch('/api/admin/new-repository', {
 				method: 'POST',
@@ -390,29 +390,33 @@
 						<Label class={labelClasses}>Program</Label>
 
 						<RadioGroup.Root class="grid grid-cols-2 gap-2" bind:value={formData.program}>
-								{#each programs as { id, label }}
-										<label
-												for={id}
-												class="group flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150
+							{#each programs as { id, label }}
+								<label
+									for={id}
+									class="group flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-all duration-150
 														{formData.program === id
-																? 'border-emerald-600/40 bg-emerald-50/60 text-emerald-800'
-																: 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
-										>
-												<div class="h-1.5 w-1.5 rounded-full shrink-0 {formData.program === id ? 'bg-emerald-600' : 'bg-transparent'}"></div>
-												<span class="text-[13px] font-medium leading-none">{label}</span>
-												<RadioGroup.Item {id} value={id} class="sr-only" />
-										</label>
-								{/each}
+										? 'border-emerald-600/40 bg-emerald-50/60 text-emerald-800'
+										: 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
+								>
+									<div
+										class="h-1.5 w-1.5 rounded-full shrink-0 {formData.program === id
+											? 'bg-emerald-600'
+											: 'bg-transparent'}"
+									></div>
+									<span class="text-[13px] font-medium leading-none">{label}</span>
+									<RadioGroup.Item {id} value={id} class="sr-only" />
+								</label>
+							{/each}
 						</RadioGroup.Root>
 
 						{#if errors.program}
-								<p class="flex items-center gap-1 text-[12px] text-red-600">
-										<AlertCircle class="h-3 w-3" />
-										{errors.program}
-								</p>
+							<p class="flex items-center gap-1 text-[12px] text-red-600">
+								<AlertCircle class="h-3 w-3" />
+								{errors.program}
+							</p>
 						{/if}
 					</div>
-				
+
 					<div class="grid grid-cols-2 gap-3">
 						<div class="space-y-1.5">
 							<Label for="category" class={labelClasses}>Category</Label>

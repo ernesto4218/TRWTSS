@@ -25,6 +25,8 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 	const introduction = formData.get('introduction');
 	const limitations = formData.get('limitations');
 	const file = formData.get('file'); // optional — only present when replacing
+	const activeText = formData.get('active');
+	const isActiveBoolean = activeText === 'true';
 
 	// --- Keyword parsing (same logic as POST) ---
 	let keywordIds: string[] = [];
@@ -52,7 +54,8 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 	if (typeof id !== 'string' || !id.trim()) throw error(400, 'Missing thesis ID');
 
 	if (typeof title !== 'string' || !title.trim()) fieldErrors.title = 'Thesis title is required';
-	if (typeof program !== 'string' || !program.trim()) fieldErrors.program = 'Thesis program is required';
+	if (typeof program !== 'string' || !program.trim())
+		fieldErrors.program = 'Thesis program is required';
 	if (typeof authors !== 'string' || !authors.trim())
 		fieldErrors.authors = 'At least one author is required';
 	if (typeof adviser !== 'string' || !adviser.trim())
@@ -124,7 +127,8 @@ export const PUT: RequestHandler = async ({ request, platform }) => {
 			introduction: introduction as string,
 			limitations: limitations as string,
 			keywordIds,
-			...(newFileKey && { fileKey: newFileKey, fileName: (file as File).name })
+			...(newFileKey && { fileKey: newFileKey, fileName: (file as File).name }),
+			active: isActiveBoolean as boolean
 		});
 
 		// Clean up the old R2 object after the DB write succeeds

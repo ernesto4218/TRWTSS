@@ -1,0 +1,1 @@
+ALTER TABLE `thesis` ADD `active` integer DEFAULT true;

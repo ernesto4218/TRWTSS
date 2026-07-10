@@ -1,12 +1,7 @@
 import { json, error } from '@sveltejs/kit';
-import { drizzle } from 'drizzle-orm/d1';
 import { ThesisServices } from '$lib/server/services/thesis.services';
 import { createDb } from '$lib/server/db-client';
 import type { RequestHandler } from './$types';
-
-// Adjust these two binding names to match your wrangler.toml if different.
-// platform.env.DB     -> D1 database binding
-// platform.env.TRWTSS -> R2 bucket binding
 
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
@@ -52,90 +47,127 @@ export const POST: RequestHandler = async ({ request, platform }) => {
 	// --- Validation ---
 	const fieldErrors: Record<string, string> = {};
 
-	if (typeof title !== 'string' || !title.trim()) fieldErrors.title = 'Thesis title is required';
-	if (typeof authors !== 'string' || !authors.trim())
+	if (typeof title !== 'string' || !title.trim()) {
+		fieldErrors.title = 'Thesis title is required';
+	}
+
+	if (typeof authors !== 'string' || !authors.trim()) {
 		fieldErrors.authors = 'At least one author is required';
-	if (typeof adviser !== 'string' || !adviser.trim())
+	}
+
+	if (typeof adviser !== 'string' || !adviser.trim()) {
 		fieldErrors.adviser = 'Adviser name is required';
-	if (typeof categoryId !== 'string' || !categoryId.trim())
+	}
+
+	if (typeof categoryId !== 'string' || !categoryId.trim()) {
 		fieldErrors.categoryId = 'Select a category';
-	if (typeof abstract !== 'string' || !abstract.trim())
+	}
+
+	if (typeof abstract !== 'string' || !abstract.trim()) {
 		fieldErrors.abstract = 'Abstract is required';
-	if (typeof introduction !== 'string' || !introduction.trim())
+	}
+
+	if (typeof introduction !== 'string' || !introduction.trim()) {
 		fieldErrors.introduction = 'Introduction is required';
-	if (typeof limitations !== 'string' || !limitations.trim())
+	}
+
+	if (typeof limitations !== 'string' || !limitations.trim()) {
 		fieldErrors.limitations = 'Limitations is required';
-	if (typeof program !== 'string' || !program.trim())
+	}
+
+	if (typeof program !== 'string' || !program.trim()) {
 		fieldErrors.program = 'Program is required';
+	}
 
 	const year = Number(yearRaw);
 	if (!yearRaw || Number.isNaN(year) || year < 1900 || year > 2100) {
 		fieldErrors.year = 'Enter a valid year';
 	}
 
-	if (!(file instanceof File)) {
-		fieldErrors.file = 'Upload the thesis document';
-	} else {
-		const isDocx = file.type === DOCX_MIME || file.name.toLowerCase().endsWith('.docx');
-		if (!isDocx) fieldErrors.file = 'Only .docx files are accepted';
-		if (file.size === 0) fieldErrors.file = 'The uploaded file is empty';
-		if (file.size > MAX_FILE_SIZE) fieldErrors.file = 'File exceeds the 25MB limit';
+	// File is OPTIONAL
+	const validFile = file instanceof File && file.size > 0 ? file : null;
+
+	if (validFile) {
+		const isDocx = validFile.type === DOCX_MIME || validFile.name.toLowerCase().endsWith('.docx');
+
+		if (!isDocx) {
+			fieldErrors.file = 'Only .docx files are accepted';
+		}
+
+		if (validFile.size > MAX_FILE_SIZE) {
+			fieldErrors.file = 'File exceeds the 25MB limit';
+		}
 	}
 
 	if (Object.keys(fieldErrors).length > 0) {
 		return json({ success: false, errors: fieldErrors }, { status: 400 });
 	}
 
-	const validFile = file as File;
 	//@ts-ignore
 	const db = createDb(platform.env.DB);
 
-	// --- Upload to R2 first; if this fails we never touch D1 ---
-	const fileId = crypto.randomUUID();
-	const r2Key = `thesis/${fileId}.docx`;
+	let r2Key: string | null = null;
+	let fileName: string | null = null;
 
-	try {
-		//@ts-ignore
-		await platform.env.TRWTSS.put(r2Key, await validFile.arrayBuffer(), {
-			httpMetadata: {
-				contentType: DOCX_MIME
-			},
-			customMetadata: {
-				originalFilename: validFile.name
-			}
-		});
-	} catch (err) {
-		console.error('R2 upload failed:', err);
-		throw error(502, 'Could not store the uploaded document. Please try again.');
+	// Upload only if a file was provided
+	if (validFile) {
+		const fileId = crypto.randomUUID();
+		r2Key = `thesis/${fileId}.docx`;
+		fileName = validFile.name;
+
+		try {
+			//@ts-ignore
+			await platform.env.TRWTSS.put(r2Key, await validFile.arrayBuffer(), {
+				httpMetadata: {
+					contentType: DOCX_MIME
+				},
+				customMetadata: {
+					originalFilename: validFile.name
+				}
+			});
+		} catch (err) {
+			console.error('R2 upload failed:', err);
+			throw error(502, 'Could not store the uploaded document. Please try again.');
+		}
 	}
 
-	// --- Insert metadata into D1 ---
+	// Save thesis metadata
 	try {
 		const inserted = await ThesisServices.insertThesisRecord(db, {
 			title: title as string,
 			authors: authors as string,
 			adviser: adviser as string,
-			categoryId: categoryId as string, // Updated mapping
+			categoryId: categoryId as string,
 			year,
 			abstract: abstract as string,
 			introduction: introduction as string,
 			limitations: limitations as string,
 			program: program as string,
-			keywordIds, // Passing the parsed array of IDs
+			keywordIds,
 			fileKey: r2Key,
-			fileName: validFile.name
+			fileName
 		});
 
-		return json({ success: true, thesis: inserted }, { status: 201 });
+		return json(
+			{
+				success: true,
+				thesis: inserted
+			},
+			{ status: 201 }
+		);
 	} catch (err) {
-		// Roll back the R2 object if the D1 insert fails, so we don't leak orphaned files
 		console.error('D1 insert failed:', err);
-		try {
-			//@ts-ignore
-			await platform.env.TRWTSS.delete(r2Key);
-		} catch (cleanupErr) {
-			console.error('Failed to clean up orphaned R2 object:', cleanupErr);
+
+		// Delete uploaded file if database save fails
+		if (r2Key) {
+			try {
+				//@ts-ignore
+				await platform.env.TRWTSS.delete(r2Key);
+			} catch (cleanupErr) {
+				console.error('Failed to clean up orphaned R2 object:', cleanupErr);
+			}
 		}
+
 		throw error(500, 'Could not save the thesis record. Please try again.');
 	}
 };
